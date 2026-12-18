@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4f0">
+  <title>AI 陪聊 · 知更智护</title>
+  <link rel="stylesheet" href="pages.css">
+  <style>
+    .chat-topbar {
+      grid-template-columns: 44px minmax(0, 1fr) 68px;
+      align-items: start;
+      padding-bottom: 6px;
+    }
+
+    .online-pill {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      justify-self: end;
+      padding: 0 9px;
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      border-radius: 999px;
+      color: #426f50;
+      background: rgba(255, 255, 255, 0.68);
+      font-size: 11.5px;
+      font-weight: 650;
+      backdrop-filter: blur(12px);
+    }
+
+    .online-pill::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4bb66d;
+      box-shadow: 0 0 0 3px rgba(75, 182, 109, 0.13);
+      content: "";
+    }
+
+    .chat-scroll {
+      flex: 1;
+      padding: 1px 15px 12px;
+    }
+
+    .companion-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 1px 0 10px;
+    }
+
+    .companion-avatar {
+      position: relative;
+      display: grid;
+      width: 50px;
+      height: 50px;
+      flex: 0 0 auto;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      color: var(--rose-600);
+      background: linear-gradient(145deg, #fff1ed, #f59f9d);
+      box-shadow: 0 8px 20px rgba(180, 91, 94, 0.16);
+    }
+
+    .companion-avatar::before {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.86), transparent 34%);
+      content: "";
+    }
+
+    .companion-avatar svg {
+      position: relative;
+      z-index: 1;
+    }
+
+    .companion-meta strong {
+      display: block;
+      font-size: 19px;
+      font-weight: 760;
+    }
+
+    .companion-meta > span {
+      display: block;
+      margin-top: 1px;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+    }
+
+    .message-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .message {
+      width: fit-content;
+      max-width: 88%;
+      padding: 11px 14px;
+      font-size: 14px;
+      line-height: 1.62;
+      animation: message-in 220ms ease both;
+    }
+
+    @keyframes message-in {
+      from {
+        transform: translateY(5px);
+        opacity: 0;
+      }
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 6px 20px 20px 20px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+    }
+
+    .message.user {
+      align-self: flex-end;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 20px 6px 20px 20px;
+      color: #5f383b;
+      background: linear-gradient(145deg, rgba(249, 219, 218, 0.96), rgba(247, 204, 207, 0.92));
+      box-shadow: 0 7px 18px rgba(173, 95, 91, 0.08);
+    }
+
+    .message.crisis {
+      max-width: 100%;
+      border: 1.5px solid rgba(190, 61, 71, 0.72);
+      border-radius: 19px;
+      color: #7e3037;
+      background: rgba(255, 242, 240, 0.92);
+    }
+
+    .message.crisis strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .message.crisis a {
+      display: inline-flex;
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      color: white;
+      background: #bc3e48;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 7px;
+      margin: 12px -15px 9px;
+      padding: 0 15px 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-prompts::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-chip {
+      display: inline-flex;
+      min-height: 35px;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 5px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 999px;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 5px 14px rgba(159, 92, 88, 0.07);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .quick-chip:active {
+      transform: scale(0.97);
+    }
+
+    .mood-card {
+      padding: 12px 13px 11px;
+      border-radius: 21px;
+    }
+
+    .mood-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .mood-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 760;
+    }
+
+    .mood-readout {
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+
+    .mood-readout strong {
+      margin-left: 3px;
+      color: var(--rose-500);
+      font-size: 18px;
+      font-weight: 780;
+    }
+
+    .mood-options {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .mood-option {
+      display: flex;
+      min-width: 0;
+      min-height: 58px;
+      padding: 4px 2px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      background: transparent;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+
+    .mood-option:active {
+      transform: scale(0.96);
+    }
+
+    .mood-face {
+      font-size: 26px;
+      filter: saturate(0.72);
+      line-height: 1;
+      transition: filter 150ms ease, transform 150ms ease;
+    }
+
+    .mood-option span:last-child {
+      color: var(--ink-muted);
+      font-size: 10px;
+    }
+
+    .mood-option.selected {
+      border-color: rgba(209, 83, 92, 0.72);
+      background: rgba(255, 244, 242, 0.92);
+      box-shadow: 0 5px 14px rgba(174, 93, 92, 0.09);
+    }
+
+    .mood-option.selected .mood-face {
+      filter: saturate(1);
+      transform: translateY(-1px) scale(1.08);
+    }
+
+    .mood-option.selected span:last-child {
+      color: var(--rose-600);
+      font-weight: 650;
+    }
+
+    .chat-bottom {
+      flex: 0 0 auto;
+      padding-top: 2px;
+      background: linear-gradient(180deg, rgba(255, 244, 240, 0), rgba(255, 244, 240, 0.92) 28%);
+    }
+
+    .chat-composer {
+      margin-bottom: 5px;
+      padding: 6px;
+      gap: 8px;
+    }
+
+    .chat-composer .mic-btn {
+      width: 42px;
+      height: 42px;
+    }
+
+    .chat-composer input {
+      height: 42px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(244, 238, 236, 0.86);
+      font-size: 14px;
+    }
+
+    .chat-composer .send-btn {
+      width: 42px;
+      height: 42px;
+    }
+
+    .crisis-note {
+      margin: 0 18px max(8px, env(safe-area-inset-bottom));
+      color: #a13a43;
+      font-size: 10.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .crisis-note a {
+      color: #a13a43;
+      font-weight: 750;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .crisis-note.urgent {
+      padding: 8px 11px;
+      border: 1px solid rgba(188, 62, 72, 0.55);
+      border-radius: 14px;
+      background: rgba(255, 240, 239, 0.92);
+      font-size: 11.5px;
+    }
+
+    @media (max-height: 735px) {
+      .companion-row {
+        margin-bottom: 7px;
+      }
+
+      .message-stack {
+        gap: 7px;
+      }
+
+      .message {
+        padding-top: 9px;
+        padding-bottom: 9px;
+      }
+
+      .quick-prompts {
+        margin-top: 8px;
+        margin-bottom: 7px;
+      }
+
+      .mood-card {
+        padding-top: 9px;
+        padding-bottom: 8px;
+      }
+
+      .mood-option {
+        min-height: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell" aria-label="AI 陪聊页面">
+    <header class="topbar chat-topbar">
+      <a class="icon-btn" href="index.html" aria-label="返回首页">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6M9 12h11"/>
+        </svg>
+      </a>
+      <div class="topbar-copy">
+        <h1>AI 陪聊</h1>
+        <p class="topbar-subtitle">随时陪伴 · 以语音倾诉为主</p>
+      </div>
+      <span class="online-pill">在线</span>
+    </header>
+
+    <div class="page-scroll chat-scroll" id="chat-scroll">
+      <div class="companion-row">
+        <span class="companion-avatar" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none">
+            <path d="M20 11a8 8 0 0 1-11.8 7L4 19l1.1-3.7A8 8 0 1 1 20 11Z" fill="white" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="8.2" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="11" r="1" fill="currentColor"/><circle cx="15.8" cy="11" r="1" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="companion-meta">
+          <strong>小暖</strong>
+          <span>你的情绪陪伴助手</span>
+        </span>
+      </div>
+
+      <div class="message-stack" id="message-stack" aria-live="polite">
+        <div class="message ai">今天还好吗？我在这里听你说。</div>
+        <div class="message user">最近总是莫名烦躁，看什么都不顺眼…</div>
+        <div class="message ai">那种身体一阵阵发热、心里又说不上委屈的感觉，我听到了。这不是你的错。我们先做三次深呼吸，好吗？吸气 4 秒，停 2 秒，再慢慢呼气 6 秒。</div>
+      </div>
+
+      <div class="quick-prompts" aria-label="快捷倾诉内容">
+        <button class="quick-chip" type="button" data-message="我很难过">😭 我很难过</button>
+        <button class="quick-chip" type="button" data-message="有点焦虑">😣 有点焦虑</button>
+        <button class="quick-chip" type="button" data-message="想找人说说">🗣️ 想找人说说</button>
+        <button class="quick-chip" type="button" data-message="睡不着">😴 睡不着</button>
+      </div>
+
+      <section class="mood-card glass-card" aria-labelledby="mood-title">
+        <div class="mood-heading">
+          <h2 id="mood-title">今天心情</h2>
+          <span class="mood-readout"><span id="mood-label">烦躁</span><strong><span id="mood-score">6</span>/10</strong></span>
+        </div>
+        <div class="mood-options" aria-label="选择今天的心情强度">
+          <button class="mood-option" type="button" data-mood="平静" data-score="1" aria-pressed="false">
+            <span class="mood-face">😌</span><span>平静</span>
+          </button>
+          <button class="mood-option" type="button" data-mood="还好" data-score="3" aria-pressed="false">
+            <span class="mood-face">🙂</span><span>还好</span>
+          </button>
+          <button class="mood-option" type="button" data-mood="低落" data-score="5" aria-pressed="false">
+            <span class="mood-face">😐</span><span>低落</span>
+          </button>
+          <button class="mood-option selected" type="button" data-mood="烦躁" data-score="6" aria-pressed="true">
+            <span class="mood-face">😣</span><span>烦躁</span>
+          </button>
+          <button class="mood-option" type="button" data-mood="很难受" data-score="9" aria-pressed="false">
+            <span class="mood-face">😭</span><span>很难受</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="chat-bottom">
+      <div class="composer chat-composer">
+        <button class="mic-btn" id="chat-mic" type="button" aria-label="开始语音倾诉">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
+          </svg>
+        </button>
+        <label class="sr-only" for="chat-input">说点什么</label>
+        <input id="chat-input" type="text" placeholder="说点什么…" autocomplete="off">
+        <button class="send-btn" id="chat-send" type="button" aria-label="发送消息">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h2M10 8v8M14 5v14M18 9v6"/>
+          </svg>
+        </button>
+      </div>
+      <p class="crisis-note" id="crisis-note">
+        如果你有伤害自己的念头，请立即拨打全国统一心理援助热线
+        <a href="tel:12356">12356</a>；情况紧急请拨打 <a href="tel:120">120</a> 或 <a href="tel:110">110</a>。
+      </p>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const chatScroll = document.getElementById("chat-scroll");
+    const messageStack = document.getElementById("message-stack");
+    const input = document.getElementById("chat-input");
+    const sendButton = document.getElementById("chat-send");
+    const micButton = document.getElementById("chat-mic");
+    const crisisNote = document.getElementById("crisis-note");
+    const toast = document.getElementById("toast");
+    const moodOptions = [...document.querySelectorAll(".mood-option")];
+    const moodLabel = document.getElementById("mood-label");
+    const moodScore = document.getElementById("mood-score");
+    let toastTimer;
+    let micTimer;
+    let selectedMood = "烦躁";
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function scrollToLatest() {
+      window.requestAnimationFrame(() => {
+        chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: "smooth" });
+      });
+    }
+
+    function appendMessage(text, type) {
+      const element = document.createElement("div");
+      element.className = `message ${type}`;
+      element.textContent = text;
+      messageStack.appendChild(element);
+      scrollToLatest();
+      return element;
+    }
+
+    function appendCrisisMessage() {
+      const element = document.createElement("div");
+      element.className = "message crisis";
+      element.innerHTML = `
+        <strong>你现在的安全最重要</strong>
+        请先离开可能伤害自己的物品，联系身边可信任的人陪着你。如果你有立即伤害自己的念头，请马上拨打全国统一心理援助热线 12356；情况紧急请拨打 120 或 110。这里不能替代紧急援助。
+        <a href="tel:12356">拨打 12356</a>`;
+      messageStack.appendChild(element);
+      crisisNote.classList.add("urgent");
+      scrollToLatest();
+    }
+
+    function buildReply(text) {
+      if (/睡|失眠|醒/.test(text)) {
+        return "睡不好确实会让情绪更容易波动。今晚可以先做一件很小的事：睡前一小时把手机放远一点，调暗灯光，并用温水洗澡或泡脚。如果连续一段时间都明显影响白天生活，建议把记录带给医生进一步评估。";
+      }
+      if (/潮热|出汗|发热|热/.test(text)) {
+        return "一阵阵发热、出汗的时候，可以先坐到通风处，松开衣领，慢慢喝几口常温水。也可以记下发生时间和当时在做什么，之后更容易发现规律。";
+      }
+      if (/难过|焦虑|烦|委屈|不顺眼/.test(text)) {
+        return `我听到你现在有些${selectedMood}。先不用急着把情绪解释清楚，我们可以一起慢慢说：这种感觉更容易在什么时候出现？此刻你最希望有人帮你做什么？`;
+      }
+      if (/想说|找人|陪我/.test(text)) {
+        return "我在这里，你可以慢慢说，不需要组织得很完整。最近最让你放不下的一件事是什么？";
+      }
+      return "谢谢你愿意告诉我。此刻你不需要马上解决所有问题，我们先从最让你不舒服的那一点说起。它更偏向身体上的难受，还是心里的感受？";
+    }
+
+    function sendMessage(rawText) {
+      const text = rawText.trim();
+      if (!text) {
+        showToast("先写一句此刻想说的话");
+        input.focus();
+        return;
+      }
+
+      appendMessage(text, "user");
+      input.value = "";
+
+      if (/自杀|轻生|不想活|伤害自己|活不下去|结束生命/.test(text)) {
+        appendCrisisMessage();
+        showToast("已显示紧急援助信息，请优先联系可信任的人");
+        return;
+      }
+
+      const typing = appendMessage("", "ai");
+      typing.innerHTML = '<span class="typing-dots" aria-label="小暖正在回复"><i></i><i></i><i></i></span>';
+      window.setTimeout(() => {
+        typing.textContent = buildReply(text);
+        scrollToLatest();
+      }, 560);
+    }
+
+    sendButton.addEventListener("click", () => sendMessage(input.value));
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") sendMessage(input.value);
+    });
+
+    document.querySelectorAll(".quick-chip").forEach((chip) => {
+      chip.addEventListener("click", () => sendMessage(chip.dataset.message));
+    });
+
+    moodOptions.forEach((option) => {
+      option.addEventListener("click", () => {
+        moodOptions.forEach((item) => {
+          item.classList.remove("selected");
+          item.setAttribute("aria-pressed", "false");
+        });
+        option.classList.add("selected");
+        option.setAttribute("aria-pressed", "true");
+        selectedMood = option.dataset.mood;
+        moodLabel.textContent = selectedMood;
+        moodScore.textContent = option.dataset.score;
+        showToast(`已将今天的心情记为：${selectedMood} ${option.dataset.score}/10`);
+      });
+    });
+
+    micButton.addEventListener("click", () => {
+      window.clearTimeout(micTimer);
+      if (micButton.classList.contains("is-listening")) {
+        micButton.classList.remove("is-listening");
+        micButton.setAttribute("aria-label", "开始语音倾诉");
+        showToast("已停止语音输入");
+        return;
+      }
+      micButton.classList.add("is-listening");
+      micButton.setAttribute("aria-label", "停止语音倾诉");
+      showToast("正在聆听，慢慢说就好…");
+      micTimer = window.setTimeout(() => {
+        micButton.classList.remove("is-listening");
+        micButton.setAttribute("aria-label", "开始语音倾诉");
+        input.value = "其实我也说不清为什么，就是觉得很累、很委屈";
+        input.focus();
+        showToast("语音已转成文字，可以修改后发送");
+      }, 1800);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4f0">
+  <title>知更智护 · 更年期健康陪伴</title>
+  <style>
+    :root {
+      --rose-50: #fff8f5;
+      --rose-100: #fde9e6;
+      --rose-200: #f8d5d3;
+      --rose-300: #efaeb0;
+      --rose-400: #ea7d80;
+      --rose-500: #dd5d64;
+      --rose-600: #be3f49;
+      --ink: #302524;
+      --ink-soft: #6f5957;
+      --ink-muted: #8f7774;
+      --white: #fffdfc;
+      --line: rgba(151, 100, 98, 0.13);
+      --shadow: 0 12px 30px rgba(173, 95, 91, 0.10);
+      --shadow-soft: 0 8px 20px rgba(173, 95, 91, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --nav-height: 82px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: #efe4df;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 8%, rgba(248, 184, 177, 0.32), transparent 24rem),
+        #efe4df;
+      font-family: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      width: min(100%, 430px);
+      min-height: 100svh;
+      margin: 0 auto;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 101% 2%, rgba(244, 157, 151, 0.35), transparent 31%),
+        radial-gradient(circle at -12% 34%, rgba(255, 222, 216, 0.66), transparent 34%),
+        radial-gradient(circle at 103% 80%, rgba(246, 174, 166, 0.25), transparent 30%),
+        linear-gradient(180deg, #fff5f1 0%, #fbe5e2 44%, #fff3ef 100%);
+      box-shadow: 0 0 70px rgba(68, 35, 31, 0.14);
+    }
+
+    .app-shell::before,
+    .app-shell::after {
+      position: absolute;
+      z-index: 0;
+      border-radius: 50%;
+      content: "";
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .app-shell::before {
+      top: 82px;
+      right: -70px;
+      width: 175px;
+      height: 175px;
+      border: 35px solid rgba(255, 255, 255, 0.20);
+    }
+
+    .app-shell::after {
+      top: 530px;
+      left: -78px;
+      width: 160px;
+      height: 160px;
+      background: rgba(249, 207, 201, 0.18);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      padding: max(28px, env(safe-area-inset-top)) 20px calc(var(--nav-height) + 36px);
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding-top: 8px;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--rose-600);
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 7.3vw, 31px);
+      font-weight: 780;
+      letter-spacing: -0.035em;
+      line-height: 1.28;
+    }
+
+    .hero-subtitle {
+      margin: 2px 0 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .profile-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      margin-top: 4px;
+    }
+
+    .profile {
+      display: grid;
+      width: 70px;
+      height: 70px;
+      padding: 0;
+      overflow: hidden;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.98), transparent 27%),
+        linear-gradient(145deg, #fffaf7, #f6d2cf);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .profile svg {
+      width: 54px;
+      height: 54px;
+    }
+
+    .profile-plus {
+      position: absolute;
+      right: -2px;
+      bottom: 0;
+      display: grid;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgba(218, 150, 148, 0.36);
+      border-radius: 50%;
+      color: #c5535b;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 10px rgba(147, 74, 72, 0.14);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .voice-entry {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 58px;
+      margin-top: 22px;
+      padding: 6px 9px 6px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 10px 28px rgba(177, 105, 101, 0.10);
+      text-align: left;
+      cursor: text;
+      backdrop-filter: blur(16px);
+    }
+
+    .voice-entry:focus-within {
+      border-color: rgba(221, 93, 100, 0.42);
+      box-shadow: 0 10px 30px rgba(190, 63, 73, 0.13), 0 0 0 3px rgba(221, 93, 100, 0.08);
+    }
+
+    .voice-entry > svg {
+      flex: 0 0 auto;
+      color: #b09b98;
+    }
+
+    .voice-entry input {
+      min-width: 0;
+      flex: 1;
+      padding: 10px;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 15px;
+    }
+
+    .voice-entry input::placeholder {
+      color: #8f7b78;
+      opacity: 1;
+    }
+
+    .mic-button {
+      display: grid;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgba(229, 117, 119, 0.22);
+      border-radius: 50%;
+      color: var(--rose-500);
+      background: #fff9f7;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .mic-button:active {
+      transform: scale(0.94);
+    }
+
+    .mic-button.is-listening {
+      color: white;
+      background: var(--rose-500);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        box-shadow: 0 0 0 8px rgba(221, 93, 100, 0.12);
+      }
+    }
+
+    .section {
+      margin-top: 26px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .leaf-mark {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      color: var(--rose-400);
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .section-heading p {
+      margin: 0 0 2px;
+      overflow: hidden;
+      color: var(--ink-soft);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .section-link {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      margin-left: auto;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink-muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .assistant-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .assistant-card {
+      display: block;
+      min-width: 0;
+      min-height: 156px;
+      padding: 15px 9px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: var(--shadow-soft);
+      color: inherit;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .assistant-card:hover {
+      box-shadow: 0 13px 30px rgba(173, 95, 91, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .assistant-card:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .icon-orb {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 9px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--rose-600);
+      background: linear-gradient(145deg, #fff8f5, #fbe0de);
+    }
+
+    .icon-orb.sage {
+      color: #6f8d76;
+      background: linear-gradient(145deg, #f8fbf7, #e7f0e7);
+    }
+
+    .icon-orb.blue {
+      color: #557da2;
+      background: linear-gradient(145deg, #f7fbff, #e7f0f8);
+    }
+
+    .assistant-card h3,
+    .tool-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 740;
+      line-height: 1.35;
+    }
+
+    .assistant-card p,
+    .tool-card p {
+      margin: 5px 0 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tool-card {
+      display: flex;
+      min-height: 94px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 160ms ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .tool-card:active {
+      transform: scale(0.985);
+    }
+
+    .tool-card .icon-orb {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      margin: 0;
+    }
+
+    .tool-card h3 {
+      font-size: 14.5px;
+    }
+
+    .tool-card p {
+      font-size: 11.5px;
+    }
+
+    .sync-card {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      margin-top: 13px;
+      padding: 11px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+    }
+
+    .sync-card .icon-orb {
+      width: 48px;
+      height: 48px;
+      margin: 0;
+    }
+
+    .sync-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sync-copy strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .sync-copy span {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+
+    .sync-arrow {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--rose-300);
+    }
+
+    .data-panel {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .data-item {
+      display: flex;
+      min-height: 94px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 5px;
+      border-right: 1px solid rgba(151, 100, 98, 0.12);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .data-item:last-child {
+      border-right: 0;
+    }
+
+    .data-item svg {
+      color: var(--rose-400);
+    }
+
+    .data-item span {
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .safety-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 92px;
+      margin-top: 18px;
+      padding: 14px 15px;
+      border: 1.5px solid rgba(198, 64, 72, 0.86);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 248, 245, 0.76);
+      box-shadow: 0 10px 24px rgba(188, 65, 72, 0.10);
+      text-align: left;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .safety-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      background: var(--rose-500);
+    }
+
+    .safety-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .safety-copy strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #a62f39;
+      font-size: 16px;
+    }
+
+    .safety-copy span {
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .outline-button {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid #ae3842;
+      border-radius: 999px;
+      color: #a62f39;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 20;
+      right: 50%;
+      bottom: 0;
+      display: grid;
+      width: min(100%, 430px);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      align-items: start;
+      padding: 11px 10px env(safe-area-inset-bottom);
+      transform: translateX(50%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-bottom: 0;
+      border-radius: 28px 28px 0 0;
+      background: rgba(255, 252, 250, 0.90);
+      box-shadow: 0 -10px 35px rgba(151, 84, 81, 0.08);
+      backdrop-filter: blur(22px);
+    }
+
+    .nav-item {
+      display: flex;
+      min-height: 57px;
+      padding: 4px 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border: 0;
+      color: #816b68;
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .nav-icon {
+      display: grid;
+      width: 34px;
+      height: 31px;
+      place-items: center;
+      border-radius: 14px;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .nav-item.active {
+      color: var(--rose-600);
+      font-weight: 680;
+    }
+
+    .nav-item.active .nav-icon {
+      background: #fbe5e2;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      z-index: 40;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      background: rgba(48, 37, 36, 0);
+      visibility: hidden;
+      transition: background 220ms ease, visibility 220ms ease;
+    }
+
+    .sheet-backdrop.open {
+      background: rgba(48, 37, 36, 0.28);
+      visibility: visible;
+    }
+
+    .sheet {
+      width: min(100%, 430px);
+      max-height: 78svh;
+      overflow: auto;
+      padding: 24px 22px calc(26px + env(safe-area-inset-bottom));
+      border-radius: 28px 28px 0 0;
+      background: #fffaf8;
+      box-shadow: 0 -20px 50px rgba(67, 37, 34, 0.18);
+      transform: translateY(102%);
+      transition: transform 240ms cubic-bezier(0.22, 0.72, 0.26, 1);
+    }
+
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 46px;
+      height: 5px;
+      margin: -10px auto 20px;
+      border-radius: 99px;
+      background: #e8d2cf;
+    }
+
+    .sheet-icon {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      margin-bottom: 14px;
+      place-items: center;
+      border-radius: 18px;
+      color: var(--rose-600);
+      background: var(--rose-100);
+    }
+
+    .sheet h2 {
+      margin: 0 0 8px;
+      font-size: 23px;
+    }
+
+    .sheet p {
+      margin: 0 0 18px;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .sheet .primary-action {
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      border-radius: 18px;
+      color: white;
+      background: var(--rose-500);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 60;
+      right: 50%;
+      bottom: 104px;
+      max-width: calc(100% - 40px);
+      padding: 11px 16px;
+      transform: translate(50%, 14px);
+      border-radius: 999px;
+      color: white;
+      background: rgba(48, 37, 36, 0.90);
+      box-shadow: 0 8px 22px rgba(48, 37, 36, 0.18);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      transform: translate(50%, 0);
+      opacity: 1;
+    }
+
+    @media (min-width: 700px) {
+      body {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .app-shell {
+        min-height: min(844px, calc(100vh - 48px));
+        height: min(844px, calc(100vh - 48px));
+        overflow-y: auto;
+        border: 9px solid #2b2423;
+        border-radius: 42px;
+      }
+
+      .bottom-nav {
+        bottom: max(24px, calc((100vh - min(844px, calc(100vh - 48px))) / 2 + 9px));
+        border-radius: 0 0 33px 33px;
+      }
+    }
+
+    @media (max-width: 365px) {
+      .content {
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .section-heading p {
+        display: none;
+      }
+
+      .assistant-grid {
+        gap: 8px;
+      }
+
+      .assistant-card {
+        padding-right: 6px;
+        padding-left: 6px;
+      }
+
+      .outline-button {
+        padding-right: 9px;
+        padding-left: 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" aria-label="知更智护健康陪伴首页">
+    <div class="content">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">知更智护 · 今日陪伴</p>
+          <h1>晚上好，<br>今天感觉怎么样？</h1>
+          <p class="hero-subtitle">不用想好怎么说，先聊聊此刻的感受。</p>
+        </div>
+        <div class="profile-wrap">
+          <button class="profile" type="button" data-sheet="profile" aria-label="打开个人资料">
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 16c5 7 8 12 8 17a8 8 0 1 1-16 0c0-5 3-10 8-17Z" fill="url(#petal1)" stroke="#eab0ae" stroke-width="1.2"/>
+              <path d="M31.7 21c-8-1-13 2-15 7 5 6 10 7 15 3V21Z" fill="url(#petal2)" stroke="#e7a7a6" stroke-width="1.2"/>
+              <path d="M32.3 21c8-1 13 2 15 7-5 6-10 7-15 3V21Z" fill="url(#petal2)" stroke="#e7a7a6" stroke-width="1.2"/>
+              <path d="M31.8 32c-7-2-10 0-13 4 4 5 8 6 13 2v-6Z" fill="url(#petal2)" stroke="#e7a7a6" stroke-width="1.2"/>
+              <path d="M32.2 32c7-2 10 0 13 4-4 5-8 6-13 2v-6Z" fill="url(#petal2)" stroke="#e7a7a6" stroke-width="1.2"/>
+              <circle cx="32" cy="29" r="5" fill="#e9a39f"/>
+              <path d="M32 34v13M32 39c-4 0-7 2-9 6M32 39c4 0 7 2 9 6" stroke="#6d9878" stroke-width="2.2" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="petal1" x1="24" y1="17" x2="39" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fff8f2"/>
+                  <stop offset="1" stop-color="#efa9a6"/>
+                </linearGradient>
+                <linearGradient id="petal2" x1="20" y1="22" x2="44" y2="37" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ffe8e3"/>
+                  <stop offset="1" stop-color="#f1b9b3"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </button>
+          <button class="profile-plus" type="button" data-sheet="profile" aria-label="添加个人状态">+</button>
+        </div>
+      </header>
+
+      <div class="voice-entry">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-4-4"></path>
+        </svg>
+        <label for="voice-input" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">描述你的症状或心情</label>
+        <input id="voice-input" type="text" placeholder="描述你的症状或心情…" autocomplete="off">
+        <button class="mic-button" id="mic-button" type="button" aria-label="开始语音输入">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <section class="section" aria-labelledby="assistant-title">
+        <div class="section-heading">
+          <div class="section-title-wrap">
+            <svg class="leaf-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 20c1-6 5-10 11-12M7 15c-2-1-3-3-3-5 3 0 5 1 6 3M12 10c0-3 2-5 5-6 1 3 0 5-2 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2 id="assistant-title">AI 智能助手</h2>
+          </div>
+          <p>更懂你，陪伴每一段变化</p>
+          <button class="section-link" type="button" data-sheet="assistant" aria-label="查看全部智能助手">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="assistant-grid">
+          <a class="assistant-card" href="consult.html" aria-label="进入 AI 问诊">
+            <span class="icon-orb">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M5.2 20c.5-4 3-6.2 6.8-6.2s6.3 2.2 6.8 6.2M4 8h3M5.5 6.5v3M17 15.5c1.4.3 2.4 1.2 3 2.5M17 15.5v3M17 18.5h3"/>
+              </svg>
+            </span>
+            <h3>AI 问诊</h3>
+            <p>结合健康数据<br>梳理今日状态</p>
+          </a>
+          <a class="assistant-card" href="chat.html" aria-label="进入 AI 陪伴">
+            <span class="icon-orb">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 11a8 8 0 0 1-11.8 7L4 19l1.1-3.7A8 8 0 1 1 20 11Z"></path>
+                <path d="M9.3 12.7c.5 1.7 2.5 2.5 4 1.5 1.2-.8.7-2.1-.5-2.3l.7-2.1-2.4.4c-1.8.3-2.5 1.2-1.8 2.5Z" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <h3>AI 陪伴</h3>
+            <p>情绪倾诉<br>与你温柔对话</p>
+          </a>
+          <a class="assistant-card" href="relation.html" aria-label="进入关系咨询">
+            <span class="icon-orb">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3"></circle>
+                <circle cx="17" cy="9" r="2.4"></circle>
+                <path d="M3.8 19c.4-3.7 2.2-5.5 5.2-5.5s4.8 1.8 5.2 5.5M14 14.4c2.9-.9 5.2.5 6 3.8"/>
+              </svg>
+            </span>
+            <h3>关系咨询</h3>
+            <p>家人沟通<br>更好地被理解</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="tools-title">
+        <div class="section-heading">
+          <div class="section-title-wrap">
+            <svg class="leaf-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 20c1-6 5-10 11-12M7 15c-2-1-3-3-3-5 3 0 5 1 6 3M12 10c0-3 2-5 5-6 1 3 0 5-2 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2 id="tools-title">舒缓与记录</h2>
+          </div>
+          <p>给自己一点轻松的时间</p>
+          <button class="section-link" type="button" data-sheet="tools" aria-label="查看全部工具">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="tools-grid">
+          <button class="tool-card" type="button" data-sheet="community">
+            <span class="icon-orb">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.3"></circle><path d="M3.7 19c.4-3.7 2.2-5.5 5.3-5.5s4.9 1.8 5.3 5.5M14 14.5c2.8-.8 4.9.6 5.7 3.5"/>
+              </svg>
+            </span>
+            <span><h3>同伴社区</h3><p>分享与互助</p></span>
+          </button>
+          <button class="tool-card" type="button" data-sheet="knowledge">
+            <span class="icon-orb">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z"></path>
+                <path d="M15 7h2M15 10h2M7 7h2M7 10h2"/>
+              </svg>
+            </span>
+            <span><h3>知识科普</h3><p>可信健康专题</p></span>
+          </button>
+          <button class="tool-card" type="button" data-sheet="mood">
+            <span class="icon-orb">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 22l8.8-8.8a5.2 5.2 0 0 0 0-7.4Z"></path>
+                <path d="M8.5 13.5c.7 1.8 2 2.8 3.8 2.8 1.7 0 3-1 3.7-2.8"/>
+              </svg>
+            </span>
+            <span><h3>情绪支持</h3><p>记录此刻心情</p></span>
+          </button>
+          <button class="tool-card" type="button" data-sheet="relax">
+            <span class="icon-orb sage">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 6c3-3 7-2 8-1 0 3-2 7-6 7M12 6C9 3 5 4 4 5c0 3 2 7 6 7M12 12c2-2 5-1 6 1-1 3-4 4-6 3M12 12c-2-2-5-1-6 1 1 3 4 4 6 3M12 12v8"/>
+              </svg>
+            </span>
+            <span><h3>减压工具</h3><p>呼吸与放松</p></span>
+          </button>
+        </div>
+
+        <button class="sync-card" type="button" data-sheet="sync">
+          <span class="icon-orb blue">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="6" cy="12" r="2.2"></circle><circle cx="17" cy="6" r="2.2"></circle><circle cx="18" cy="17" r="2.2"></circle>
+              <path d="m8 11 7-4M8.1 13l7.8 3"/>
+            </svg>
+          </span>
+          <span class="sync-copy">
+            <strong>健康数据同步</strong>
+            <span>手环、手机与自报状态关联</span>
+          </span>
+          <span class="sync-arrow">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+        </button>
+      </section>
+
+      <section class="section" aria-labelledby="data-title">
+        <div class="section-heading">
+          <div class="section-title-wrap">
+            <svg class="leaf-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 20c1-6 5-10 11-12M7 15c-2-1-3-3-3-5 3 0 5 1 6 3M12 10c0-3 2-5 5-6 1 3 0 5-2 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2 id="data-title">健康记录</h2>
+          </div>
+          <p>看见变化，更了解自己</p>
+          <button class="section-link" type="button" data-sheet="health">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="data-panel">
+          <button class="data-item" type="button" data-sheet="record">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 3h8l4 4v14H7zM15 3v5h4"/><path d="M10 12h5M10 16h5M10 8h1"/>
+            </svg>
+            <span>状态记录</span>
+          </button>
+          <button class="data-item" type="button" data-sheet="upload">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M5 18v2h14v-2"/>
+            </svg>
+            <span>资料上传</span>
+          </button>
+          <button class="data-item" type="button" data-sheet="trend">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 18V8M10 18V5M16 18v-7M22 18V3"/>
+            </svg>
+            <span>变化趋势</span>
+          </button>
+          <button class="data-item" type="button" data-sheet="reminder">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 9a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+            </svg>
+            <span>智能提醒</span>
+          </button>
+        </div>
+      </section>
+
+      <button class="safety-card" type="button" data-sheet="safety">
+        <span class="safety-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"></path>
+            <path d="M8.5 12.5c1.5-1.8 2.6-2.7 3.5-2.7 1 0 2 1 3.5 2.7-1.5 1.8-2.5 2.7-3.5 2.7s-2-.9-3.5-2.7Z"/>
+          </svg>
+        </span>
+        <span class="safety-copy">
+          <strong>安全提示</strong>
+          <span>不提供诊断或处方，异常情况会引导及时就医</span>
+        </span>
+        <span class="outline-button">了解更多</span>
+      </button>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="主导航">
+    <button class="nav-item active" type="button" data-nav="首页">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9Z"/></svg>
+      </span>
+      <span>首页</span>
+    </button>
+    <button class="nav-item" type="button" data-nav="记录">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </span>
+      <span>记录</span>
+    </button>
+    <button class="nav-item" type="button" data-nav="陪伴">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.4 4.2L18 9l-4.6 1.8L12 15l-1.4-4.2L6 9l4.6-1.8L12 3Z"/><path d="m18.5 15 .7 2.3L22 18l-2.8.7-.7 2.3-.8-2.3L15 18l2.7-.7.8-2.3Z"/></svg>
+      </span>
+      <span>陪伴</span>
+    </button>
+    <button class="nav-item" type="button" data-nav="我的">
+      <span class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.5-4.4 3-6.7 7.5-6.7s7 2.3 7.5 6.7"/></svg>
+      </span>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <button class="sheet-backdrop" id="sheet-backdrop" type="button" aria-label="关闭弹窗">
+    <span class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <span class="sheet-icon" id="sheet-icon"></span>
+      <h2 id="sheet-title">页面标题</h2>
+      <p id="sheet-copy">页面说明</p>
+      <button class="primary-action" id="sheet-action" type="button">知道了</button>
+    </span>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const sheets = {
+      consult: {
+        title: "AI 状态梳理",
+        copy: "用语音说说今天哪里不舒服。系统会帮你整理潮热、睡眠、疲劳和心情，并在确认后生成今日摘要。",
+        action: "开始记录"
+      },
+      chat: {
+        title: "AI 情绪陪伴",
+        copy: "这里可以安心说说此刻的感受。AI 会倾听和陪伴，但不会替代医生进行诊断。",
+        action: "聊一会儿"
+      },
+      relation: {
+        title: "关系沟通支持",
+        copy: "提供与伴侣、家人沟通的参考表达方式。真实沟通内容不会自动分享给家人。",
+        action: "查看建议"
+      },
+      community: {
+        title: "同伴社区",
+        copy: "与其他经历相似变化的用户交流经验。社区内容不能替代专业医疗意见。",
+        action: "进入社区"
+      },
+      knowledge: {
+        title: "健康知识",
+        copy: "内容来自国家卫生健康机构、专业学会和权威医学机构，并标注发布日期与适用范围。",
+        action: "查看专题"
+      },
+      mood: {
+        title: "情绪支持",
+        copy: "用一句话或几个标签记录当前的心情，也可以获得呼吸和放松建议。",
+        action: "记录心情"
+      },
+      relax: {
+        title: "减压舒缓",
+        copy: "包含呼吸练习、白噪音、正念和轻量放松练习。选择适合当下的方式即可。",
+        action: "开始放松"
+      },
+      sync: {
+        title: "同步健康数据",
+        copy: "经你授权后，可以同步手环与手机中的睡眠、心率、步数等数据。没有设备时仍可手动记录。",
+        action: "管理授权"
+      },
+      health: {
+        title: "健康记录",
+        copy: "记录会区分设备测量、手机估计和你自己填写的内容，并显示更新时间。",
+        action: "查看全部"
+      },
+      record: {
+        title: "今日状态记录",
+        copy: "可以语音或手动记录潮热、夜醒、疲劳、情绪等信息。提交前会请你确认识别结果。",
+        action: "开始记录"
+      },
+      upload: {
+        title: "上传健康资料",
+        copy: "可上传你愿意提供的检查或就诊资料。请不要上传与本次健康记录无关的敏感信息。",
+        action: "选择文件"
+      },
+      trend: {
+        title: "变化趋势",
+        copy: "按周查看睡眠、心情与症状记录的变化。趋势只用于辅助观察，不代表疾病诊断。",
+        action: "查看周报"
+      },
+      reminder: {
+        title: "智能提醒",
+        copy: "你可以随时修改、关闭记录与放松提醒，也可以撤回健康数据授权。",
+        action: "管理提醒"
+      },
+      safety: {
+        title: "安全与就医边界",
+        copy: "知更智护不进行疾病诊断，也不提供处方或药物剂量。如出现胸痛、严重出血、晕厥、意识异常或伤害自己/他人的风险，请立即联系当地急救服务或前往急诊。",
+        action: "我知道了"
+      },
+      assistant: {
+        title: "智能助手",
+        copy: "首版聚焦一次完整的状态记录与陪伴流程。其他能力会经过安全评估后逐步上线。",
+        action: "返回首页"
+      },
+      tools: {
+        title: "工具与陪伴",
+        copy: "工具用于记录、了解与放松，不替代医疗诊断。你可以随时关闭不需要的内容。",
+        action: "返回首页"
+      },
+      profile: {
+        title: "我的",
+        copy: "在这里管理个人偏好、提醒、家庭授权和健康数据权限。",
+        action: "管理设置"
+      }
+    };
+
+    const backdrop = document.getElementById("sheet-backdrop");
+    const sheetTitle = document.getElementById("sheet-title");
+    const sheetCopy = document.getElementById("sheet-copy");
+    const sheetAction = document.getElementById("sheet-action");
+    const sheetIcon = document.getElementById("sheet-icon");
+    const toast = document.getElementById("toast");
+    const micButton = document.getElementById("mic-button");
+    const voiceInput = document.getElementById("voice-input");
+    let toastTimer;
+    let micTimer;
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1900);
+    }
+
+    function openSheet(key) {
+      const content = sheets[key] || sheets.assistant;
+      sheetTitle.textContent = content.title;
+      sheetCopy.textContent = content.copy;
+      sheetAction.textContent = content.action;
+      sheetIcon.innerHTML = `
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"></path>
+          <path d="M9 12h6M12 9v6"></path>
+        </svg>`;
+      backdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+      sheetAction.focus();
+    }
+
+    function closeSheet() {
+      backdrop.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll("[data-sheet]").forEach((element) => {
+      element.addEventListener("click", () => openSheet(element.dataset.sheet));
+    });
+
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) closeSheet();
+    });
+
+    sheetAction.addEventListener("click", () => {
+      const isRecord = sheetTitle.textContent.includes("状态");
+      closeSheet();
+      if (isRecord) {
+        voiceInput.focus();
+        showToast("请按住麦克风或直接输入今天的感受");
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && backdrop.classList.contains("open")) closeSheet();
+    });
+
+    micButton.addEventListener("click", () => {
+      window.clearTimeout(micTimer);
+      const isListening = micButton.classList.toggle("is-listening");
+      micButton.setAttribute("aria-label", isListening ? "停止语音输入" : "开始语音输入");
+      showToast(isListening ? "正在聆听，请说说今天的感受…" : "已停止语音输入");
+      if (isListening) {
+        micTimer = window.setTimeout(() => {
+          micButton.classList.remove("is-listening");
+          micButton.setAttribute("aria-label", "开始语音输入");
+          voiceInput.value = "昨晚醒了几次，今天有点累，心情也有些烦躁";
+          showToast("语音已转成文字，请确认内容");
+          voiceInput.focus();
+        }, 1800);
+      }
+    });
+
+    voiceInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && voiceInput.value.trim()) {
+        showToast("内容已保存在本机，下一步将进行症状确认");
+        voiceInput.value = "";
+      }
+    });
+
+    document.querySelectorAll(".nav-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((nav) => nav.classList.remove("active"));
+        item.classList.add("active");
+        showToast(`${item.dataset.nav}页面将在下一版接入`);
+      });
+    });
+  </script>
+</body>
+</html>
