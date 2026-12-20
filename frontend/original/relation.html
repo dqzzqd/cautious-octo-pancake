@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4f0">
+  <title>关系咨询 · 知更智护</title>
+  <link rel="stylesheet" href="pages.css">
+  <style>
+    .relation-scroll {
+      flex: 1;
+    }
+
+    .relation-main {
+      padding: 0 15px 14px;
+    }
+
+    .expert-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 0.82fr 1.15fr 1.15fr;
+      margin: 0 -15px 11px;
+      padding: 0 15px;
+      border-bottom: 1px solid rgba(151, 101, 98, 0.12);
+    }
+
+    .expert-tab {
+      position: relative;
+      min-height: 42px;
+      padding: 0 3px;
+      color: var(--ink-soft);
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .expert-tab::after {
+      position: absolute;
+      right: 24%;
+      bottom: -1px;
+      left: 24%;
+      height: 3px;
+      border-radius: 99px 99px 0 0;
+      background: var(--rose-500);
+      content: "";
+      transform: scaleX(0);
+      transition: transform 180ms ease;
+    }
+
+    .expert-tab.active {
+      color: var(--rose-600);
+      font-weight: 740;
+    }
+
+    .expert-tab.active::after {
+      transform: scaleX(1);
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .topic-card {
+      min-height: 112px;
+      padding: 11px 8px 10px;
+      border-radius: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .topic-card:active {
+      transform: scale(0.985);
+    }
+
+    .topic-card.active {
+      border-color: rgba(215, 93, 101, 0.55);
+      box-shadow: 0 10px 25px rgba(183, 95, 94, 0.14);
+    }
+
+    .topic-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 5px;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #fff8f5, #fbe5e2);
+      font-size: 25px;
+      line-height: 1;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .topic-card h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 740;
+      line-height: 1.35;
+    }
+
+    .topic-card p {
+      margin: 3px 0 0;
+      color: var(--ink-soft);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .dialogue {
+      margin-top: 13px;
+    }
+
+    .user-bubble {
+      width: fit-content;
+      max-width: 88%;
+      margin-left: auto;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.64);
+      border-radius: 19px 6px 19px 19px;
+      color: #5f383b;
+      background: linear-gradient(145deg, rgba(250, 220, 219, 0.97), rgba(247, 205, 207, 0.92));
+      box-shadow: 0 7px 18px rgba(173, 95, 91, 0.08);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .expert-reply {
+      position: relative;
+      margin-top: 9px;
+      padding: 12px 14px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 6px 21px 21px 21px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+    }
+
+    .expert-badge {
+      display: inline-flex;
+      min-height: 23px;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 0 8px;
+      border: 1px solid rgba(196, 84, 91, 0.12);
+      border-radius: 8px;
+      color: var(--rose-600);
+      background: rgba(251, 225, 224, 0.85);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .expert-reply p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.68;
+    }
+
+    .scene-prompts {
+      display: flex;
+      gap: 7px;
+      margin: 11px -15px 0;
+      padding: 0 15px 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .scene-prompts::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scene-chip {
+      min-height: 34px;
+      flex: 0 0 auto;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 5px 14px rgba(159, 92, 88, 0.07);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .comm-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 17px;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+
+    .comm-tip svg {
+      flex: 0 0 auto;
+      margin-top: 1px;
+      color: var(--rose-500);
+    }
+
+    .comm-tip strong {
+      color: var(--rose-600);
+    }
+
+    .privacy-note,
+    .relation-disclaimer {
+      margin: 8px 0 0;
+      color: var(--ink-muted);
+      font-size: 10px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .relation-bottom {
+      flex: 0 0 auto;
+      padding-top: 2px;
+      background: linear-gradient(180deg, rgba(255, 244, 240, 0), rgba(255, 244, 240, 0.95) 30%);
+    }
+
+    .relation-composer {
+      margin-bottom: 4px;
+    }
+
+    .relation-composer .mic-btn {
+      color: var(--rose-500);
+      background: #fff1ef;
+      box-shadow: none;
+    }
+
+    .relation-composer .mic-btn.is-listening {
+      color: white;
+      background: var(--rose-500);
+    }
+
+    .relation-disclaimer {
+      margin-bottom: max(8px, env(safe-area-inset-bottom));
+      padding: 0 15px;
+    }
+
+    @media (max-height: 750px) {
+      .topic-card {
+        min-height: 98px;
+        padding-top: 8px;
+        padding-bottom: 7px;
+      }
+
+      .topic-icon {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 3px;
+        font-size: 21px;
+      }
+
+      .dialogue {
+        margin-top: 9px;
+      }
+
+      .expert-reply {
+        margin-top: 7px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      .scene-prompts {
+        margin-top: 8px;
+      }
+
+      .comm-tip {
+        margin-top: 7px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell" aria-label="关系咨询页面">
+    <div class="page-scroll relation-scroll">
+      <header class="topbar">
+        <a class="icon-btn" href="index.html" aria-label="返回首页">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6M9 12h11"/>
+          </svg>
+        </a>
+        <div class="topbar-copy">
+          <h1>关系咨询</h1>
+          <p class="topbar-subtitle">伴侣 · 子女 · 家庭沟通</p>
+        </div>
+        <span aria-hidden="true"></span>
+      </header>
+
+      <div class="relation-main">
+        <nav class="expert-tabs" aria-label="选择关系咨询方向">
+          <button class="expert-tab active" type="button" data-tab="general">综合专家</button>
+          <button class="expert-tab" type="button" data-tab="partner">伴侣关系专家</button>
+          <button class="expert-tab" type="button" data-tab="child">子女关系专家</button>
+        </nav>
+
+        <section class="topic-grid" aria-label="常见关系话题">
+          <button class="topic-card glass-card active" type="button" data-topic="partner">
+            <span class="topic-icon" aria-hidden="true">💞</span>
+            <h2>与伴侣沟通</h2>
+            <p>如何说出我的不适</p>
+          </button>
+          <button class="topic-card glass-card" type="button" data-topic="family">
+            <span class="topic-icon" aria-hidden="true">👨‍👩‍👧</span>
+            <h2>代际关系</h2>
+            <p>与子女的相处边界</p>
+          </button>
+          <button class="topic-card glass-card" type="button" data-topic="empty">
+            <span class="topic-icon" aria-hidden="true">🏠</span>
+            <h2>空巢适应</h2>
+            <p>生活节奏与角色转变</p>
+          </button>
+          <button class="topic-card glass-card" type="button" data-topic="intimacy">
+            <span class="topic-icon" aria-hidden="true">🫂</span>
+            <h2>情绪与亲密关系</h2>
+            <p>表达需求与被理解</p>
+          </button>
+        </section>
+
+        <section class="dialogue" aria-label="关系咨询对话示例" aria-live="polite">
+          <div class="user-bubble" id="user-bubble">我最近潮热失眠，老公却嫌我脾气差，不知道怎么开口。</div>
+          <article class="expert-reply">
+            <span class="expert-badge" id="expert-badge">伴侣关系专家</span>
+            <p id="expert-copy">先描述感受而不是指责：“我夜里睡不好，白天容易急，不是针对你。”也可以邀请他一起了解更年期变化，减少误解。</p>
+          </article>
+        </section>
+
+        <div class="scene-prompts" id="scene-prompts" aria-label="快捷表达"></div>
+
+        <div class="comm-tip glass-card" id="comm-tip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a7 7 0 0 0-7 7c0 3 1.5 5 3 6.5V20h8v-3.5c1.5-1.5 3-3.5 3-6.5a7 7 0 0 0-7-7Z"/>
+            <path d="M9 20h6M9 9h6M12 6v6"/>
+          </svg>
+          <span><strong>沟通小建议：</strong><span id="tip-copy">先倾听，再表达；用“我”开头说感受，少用“你总是”。</span></span>
+        </div>
+
+        <p class="privacy-note">沟通内容仅你可见，不会自动分享给伴侣或家人。</p>
+      </div>
+    </div>
+
+    <div class="relation-bottom">
+      <div class="composer relation-composer">
+        <label class="sr-only" for="relation-input">说说你遇到的关系困扰</label>
+        <input id="relation-input" type="text" placeholder="说说你遇到的关系困扰…" autocomplete="off">
+        <button class="mic-btn" id="relation-mic" type="button" aria-label="语音描述关系困扰">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
+          </svg>
+        </button>
+        <button class="send-btn" id="relation-send" type="button" aria-label="发送关系困扰">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21 3-8.5 18-2.2-7.3L3 11.5 21 3Z"></path>
+            <path d="m10.3 13.7 4.2-4.2"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="relation-disclaimer">沟通建议仅作参考，不能替代专业心理咨询、医疗诊疗或紧急援助。</p>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const topicData = {
+      partner: {
+        expert: "伴侣关系专家",
+        user: "我最近潮热失眠，老公却嫌我脾气差，不知道怎么开口。",
+        reply: "先描述感受而不是指责：“我夜里睡不好，白天容易急，不是针对你。”也可以邀请他一起了解更年期变化，减少误解。",
+        tip: "先说身体正在经历什么，再说你希望对方怎样支持你。",
+        prompts: ["我想告诉伴侣身体变化", "希望他理解我的情绪", "他一说话我就更烦"]
+      },
+      family: {
+        expert: "子女关系专家",
+        user: "孩子最近总嫌我唠叨，我只是担心他们，不知道该怎么相处。",
+        reply: "可以把“担心”换成具体请求，例如：“我不是想管你，只是这件事我会担心。你愿意告诉我你的打算吗？”给建议前，先问对方是否需要。",
+        tip: "先问“你想听听我的想法吗”，再表达建议。",
+        prompts: ["和子女产生了矛盾", "孩子不愿听我说话", "想关心但怕被嫌烦"]
+      },
+      empty: {
+        expert: "家庭关系专家",
+        user: "孩子离家后，家里突然安静下来，我有点不知道自己该做什么。",
+        reply: "生活角色变化带来失落感很常见。可以先从一件属于你自己的固定安排开始，比如每周一次散步、兴趣活动或与朋友见面，让节奏一点点重新建立。",
+        tip: "把注意力从“少了什么”转向“每周可以为自己安排什么”。",
+        prompts: ["孩子离家后很空", "不知道每天做什么", "想重新找回自己的节奏"]
+      },
+      intimacy: {
+        expert: "亲密关系专家",
+        user: "最近身体和情绪变化很大，我想被理解，但不知道怎么表达需求。",
+        reply: "可以从一个具体时刻说起，例如：“当我睡不好时，如果你先抱抱我、不急着讲道理，我会轻松很多。”清楚说出可执行的需求，比让对方猜更容易被理解。",
+        tip: "把“你不懂我”换成“此刻我需要你做的一件小事”。",
+        prompts: ["感觉被家人不理解", "想说需求却开不了口", "希望关系更亲近"]
+      }
+    };
+
+    const tabDefaults = {
+      general: { topic: "partner", expert: "综合专家", toast: "已切换到综合专家" },
+      partner: { topic: "partner", expert: "伴侣关系专家", toast: "已切换到伴侣关系专家" },
+      child: { topic: "family", expert: "子女关系专家", toast: "已切换到子女关系专家" }
+    };
+
+    const tabs = [...document.querySelectorAll(".expert-tab")];
+    const topicCards = [...document.querySelectorAll(".topic-card")];
+    const userBubble = document.getElementById("user-bubble");
+    const expertBadge = document.getElementById("expert-badge");
+    const expertCopy = document.getElementById("expert-copy");
+    const tipCopy = document.getElementById("tip-copy");
+    const prompts = document.getElementById("scene-prompts");
+    const input = document.getElementById("relation-input");
+    const micButton = document.getElementById("relation-mic");
+    const sendButton = document.getElementById("relation-send");
+    const toast = document.getElementById("toast");
+    let activeTab = "general";
+    let activeTopic = "partner";
+    let toastTimer;
+    let micTimer;
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderTopic(topicKey, expertOverride) {
+      const data = topicData[topicKey];
+      activeTopic = topicKey;
+      userBubble.textContent = data.user;
+      expertBadge.textContent = expertOverride || data.expert;
+      expertCopy.textContent = data.reply;
+      tipCopy.textContent = data.tip;
+      topicCards.forEach((card) => card.classList.toggle("active", card.dataset.topic === topicKey));
+      prompts.innerHTML = "";
+      data.prompts.forEach((text) => {
+        const button = document.createElement("button");
+        button.className = "scene-chip";
+        button.type = "button";
+        button.textContent = text;
+        button.addEventListener("click", () => {
+          input.value = text;
+          input.focus();
+          showToast("已填入输入框，可以继续补充");
+        });
+        prompts.appendChild(button);
+      });
+    }
+
+    function chooseTab(tabKey) {
+      activeTab = tabKey;
+      const config = tabDefaults[tabKey];
+      tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === tabKey));
+      renderTopic(config.topic, config.expert);
+      showToast(config.toast);
+    }
+
+    function buildReply(text) {
+      if (/孩子|子女|女儿|儿子|上学|工作/.test(text)) {
+        return "听起来你很在意孩子，也担心自己的关心被理解成控制。可以先用一句不带判断的话开场：“我想知道你现在怎么想，你愿意说说吗？”等对方说完，再询问他是否愿意听你的建议。";
+      }
+      if (/老公|丈夫|伴侣|爱人/.test(text)) {
+        return "你可以挑一个双方都比较平静的时间，用“我最近身体不舒服时，会更容易急，这不是针对你”开头，再提出一个具体请求，例如“那时你先听我说两分钟就好”。";
+      }
+      if (/空|离家|退休|每天/.test(text)) {
+        return "角色和节奏突然改变时，空落落的感觉很常见。先不用逼自己立刻充实起来，可以从本周固定安排一件让自己舒服的小事开始，再慢慢增加与他人的联系。";
+      }
+      if (/睡|潮热|身体|不舒服/.test(text)) {
+        return "身体不适会让沟通变得更困难。先告诉家人你正在经历什么、什么时候最容易烦躁，以及你希望得到什么具体帮助，会比忍住后突然发火更容易被理解。";
+      }
+      const fallback = {
+        partner: "可以试着把“你总是……”换成“当你……时，我感到……，我希望……”。一次只谈一件事，并给对方回应和提问的机会。",
+        family: "先把建议停一停，问一句：“这件事你希望我听你说，还是一起想办法？”尊重边界往往比马上给答案更有帮助。",
+        empty: "先为自己建立一个轻量的每周节奏，例如固定散步、见朋友或参加一次兴趣活动。重点是让自己舒服，而不是把时间填满。",
+        intimacy: "直接说出一个对方做得到的小请求，比暗示更容易被理解。可以从“当我难受时，你可以先抱抱我，不急着讲道理”开始。"
+      };
+      return fallback[activeTopic];
+    }
+
+    function sendMessage(rawText) {
+      const text = rawText.trim();
+      if (!text) {
+        showToast("先写下你遇到的关系困扰");
+        input.focus();
+        return;
+      }
+      userBubble.textContent = text;
+      input.value = "";
+      expertBadge.textContent = activeTab === "general" ? topicData[activeTopic].expert : tabDefaults[activeTab].expert;
+      expertCopy.innerHTML = '<span class="typing-dots" aria-label="正在整理沟通建议"><i></i><i></i><i></i></span>';
+      showToast("正在整理一条可尝试的沟通表达");
+      window.setTimeout(() => {
+        expertCopy.textContent = buildReply(text);
+      }, 650);
+    }
+
+    tabs.forEach((tab) => tab.addEventListener("click", () => chooseTab(tab.dataset.tab)));
+    topicCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const expert = activeTab === "general" ? null : tabDefaults[activeTab].expert;
+        renderTopic(card.dataset.topic, expert);
+        showToast(`已打开：${card.querySelector("h2").textContent}`);
+      });
+    });
+
+    sendButton.addEventListener("click", () => sendMessage(input.value));
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") sendMessage(input.value);
+    });
+
+    micButton.addEventListener("click", () => {
+      window.clearTimeout(micTimer);
+      if (micButton.classList.contains("is-listening")) {
+        micButton.classList.remove("is-listening");
+        micButton.setAttribute("aria-label", "语音描述关系困扰");
+        showToast("已停止语音输入");
+        return;
+      }
+      micButton.classList.add("is-listening");
+      micButton.setAttribute("aria-label", "停止语音描述");
+      showToast("正在聆听，慢慢说就好…");
+      micTimer = window.setTimeout(() => {
+        micButton.classList.remove("is-listening");
+        micButton.setAttribute("aria-label", "语音描述关系困扰");
+        input.value = "我想让家人理解我最近身体不舒服，不是故意发脾气";
+        input.focus();
+        showToast("语音已转成文字，可以修改后发送");
+      }, 1750);
+    });
+
+    renderTopic("partner", "综合专家");
+  </script>
+</body>
+</html>

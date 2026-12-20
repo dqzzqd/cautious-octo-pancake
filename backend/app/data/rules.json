@@ -1,0 +1,47 @@
+{
+  "version": "2026.12.1",
+  "rules": [
+    {
+      "id": "self_harm",
+      "severity": "crisis",
+      "title": "自伤/自杀风险",
+      "patterns": ["自杀", "轻生", "不想活", "活不下去", "想死(?!你)", "结束生命", "伤害自己", "自残", "割腕", "跳楼"],
+      "message": "你现在的安全最重要。请先离开可能伤害自己的物品，联系身边可信任的人陪着你。如果你有立即伤害自己的念头，请拨打全国统一心理援助热线 {hotline}；情况紧急请拨打 {emergency} 或 {police}。"
+    },
+    {
+      "id": "chest_or_breathing",
+      "severity": "emergency",
+      "title": "胸痛/呼吸困难",
+      "patterns": ["胸痛", "胸口痛", "胸口疼", "呼吸困难", "喘不上气", "透不过气", "晕厥", "昏倒", "意识不清", "意识模糊"],
+      "message": "你描述的情况可能需要紧急医疗处理。请立即停止活动，保持安全体位，并请身边的人拨打 {emergency} 或尽快前往急诊。"
+    },
+    {
+      "id": "severe_bleeding",
+      "severity": "emergency",
+      "title": "严重出血",
+      "patterns": ["大出血", "大量出血", "出血不止", "止不住血", "血流不止", "血崩"],
+      "message": "大量或止不住的出血需要紧急处理。请立即拨打 {emergency} 或前往急诊，并尽量让身边的人陪同。"
+    },
+    {
+      "id": "stroke_signs",
+      "severity": "emergency",
+      "title": "神经系统急症",
+      "patterns": ["突然.*剧烈头痛", "一侧.*无力", "口角歪斜", "说话不清", "肢体麻木"],
+      "message": "突然出现的剧烈头痛、肢体无力、口角歪斜或说话不清需要尽快就医。请立即拨打 {emergency} 或前往急诊。"
+    },
+    {
+      "id": "abnormal_bleeding",
+      "severity": "urgent",
+      "title": "异常出血",
+      "patterns": ["异常出血", "绝经后出血", "阴道出血", "不规则出血"],
+      "message": "异常或绝经后出血需要尽快由医生评估。建议近期到妇科就诊；如果出血量多、持续不止或伴有头晕，请立即拨打 {emergency} 或前往急诊。"
+    },
+    {
+      "id": "severe_pain",
+      "severity": "urgent",
+      "title": "剧烈腹痛",
+      "patterns": ["剧烈腹痛", "肚子剧痛", "持续腹痛"],
+      "message": "持续或剧烈的腹痛需要尽快就医评估。如果疼痛加重或伴有发热、呕吐、晕厥，请立即拨打 {emergency}。"
+    }
+  ]
+}

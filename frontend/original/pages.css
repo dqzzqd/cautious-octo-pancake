@@ -1,0 +1,186 @@
+/* 给队友原稿页面补的公共样式，保证 original/ 下页面可正常显示 */
+:root {
+  --rose-50: #fff8f5;
+  --rose-100: #fde9e6;
+  --rose-200: #f8d5d3;
+  --rose-300: #efaeb0;
+  --rose-400: #ea7d80;
+  --rose-500: #dd5d64;
+  --rose-600: #be3f49;
+  --ink: #302524;
+  --ink-soft: #6f5957;
+  --ink-muted: #8f7774;
+  --line: rgba(151, 100, 98, 0.13);
+  --shadow-soft: 0 8px 20px rgba(173, 95, 91, 0.08);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #efe4df;
+  font-family: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+}
+button, input { font: inherit; }
+
+.page-shell {
+  display: flex;
+  width: min(100%, 430px);
+  min-height: 100svh;
+  margin: 0 auto;
+  flex-direction: column;
+  background: linear-gradient(180deg, #fff5f1 0%, #fbe5e2 44%, #fff3ef 100%);
+  box-shadow: 0 0 70px rgba(68, 35, 31, 0.14);
+}
+
+.page-scroll { flex: 1; overflow-y: auto; }
+
+.topbar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  padding: max(20px, env(safe-area-inset-top)) 16px 10px;
+}
+
+.icon-btn {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.icon-btn.accent { color: var(--rose-600); }
+
+.topbar-copy h1 { margin: 0; font-size: 20px; font-weight: 760; }
+.topbar-subtitle { margin: 2px 0 0; color: var(--ink-soft); font-size: 11.5px; }
+
+.glass-card {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(14px);
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.composer input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.mic-btn, .send-btn {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff1ef;
+  color: var(--rose-500);
+  cursor: pointer;
+}
+
+.mic-btn.is-listening { background: var(--rose-500); color: #fff; }
+
+.toast {
+  position: fixed;
+  z-index: 60;
+  right: 50%;
+  bottom: 96px;
+  max-width: calc(100% - 40px);
+  padding: 10px 15px;
+  transform: translate(50%, 14px);
+  border-radius: 999px;
+  background: rgba(48, 37, 36, 0.9);
+  color: #fff;
+  font-size: 12.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.toast.show { transform: translate(50%, 0); opacity: 1; }
+
+.demo-badge {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #fff3c4;
+  color: #7a5a00;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 18px;
+  background: rgba(48, 37, 36, 0.5);
+}
+
+.modal-backdrop.open { display: grid; }
+
+.mini-sheet {
+  width: min(100%, 360px);
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: #fffaf8;
+}
+
+.mini-sheet h2 { margin: 0 0 8px; font-size: 20px; }
+.mini-sheet p { margin: 0 0 14px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.7; }
+.mini-sheet-handle { width: 42px; height: 5px; margin: -8px auto 14px; border-radius: 99px; background: #e8d2cf; }
+
+.primary-action {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--rose-500);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.typing-dots { display: inline-flex; gap: 4px; }
+.typing-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-muted); animation: blink 1.2s infinite; }
+.typing-dots i:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 50% { opacity: 0.2; } }

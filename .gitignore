@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# 本地数据与密钥
+backend/data/*.db
+backend/.env
+
+# 前端依赖
+node_modules/
+
+# Android 构建产物与本机配置
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+android/*.iml

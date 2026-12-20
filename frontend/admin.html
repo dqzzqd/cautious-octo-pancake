@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知更智护 · 管理后台</title>
+  <style>
+    :root {
+      --rose-500: #dd5d64;
+      --rose-600: #be3f49;
+      --ink: #302524;
+      --ink-soft: #6f5957;
+      --line: rgba(151, 100, 98, 0.13);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      color: var(--ink);
+      background: #fff5f1;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 24px; }
+    .note { color: var(--ink-soft); font-size: 13px; margin: 6px 0 0; }
+    button {
+      min-height: 38px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--rose-500);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffdfc;
+    }
+    .card span { display: block; color: var(--ink-soft); font-size: 12px; }
+    .card strong { display: block; margin-top: 4px; font-size: 22px; }
+    .panel {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffdfc;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--ink-soft); font-weight: 600; }
+    .empty { color: var(--ink-soft); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>知更智护 · 管理后台</h1>
+        <p class="note">演示用只读概览，没有登录鉴权，请勿公开部署。</p>
+      </div>
+      <button id="refresh" type="button">刷新</button>
+    </header>
+
+    <section id="cards" class="cards"></section>
+
+    <section class="panel">
+      <h2>最近安全事件</h2>
+      <div id="safety"></div>
+    </section>
+
+    <section class="panel">
+      <h2>最近模型调用</h2>
+      <div id="runs"></div>
+    </section>
+  </main>
+
+  <script>
+    const LABELS = {
+      participants: "参与者",
+      health_daily_summary: "健康摘要",
+      symptom_event: "症状记录",
+      recommendation: "建议",
+      user_action: "行动",
+      feedback_event: "反馈",
+      safety_event: "安全事件",
+      model_run: "模型调用"
+    };
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function table(rows, head, cells) {
+      if (!rows.length) return '<p class="empty">暂无记录</p>';
+      return `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows
+        .map((r) => `<tr>${cells.map((c) => `<td>${esc(c(r))}</td>`).join("")}</tr>`)
+        .join("")}</tbody></table>`;
+    }
+
+    async function load() {
+      try {
+        const res = await fetch("/api/v1/admin/overview");
+        const body = await res.json();
+        const d = body.data;
+        const cards = Object.entries(d.counts)
+          .map(([k, v]) => `<div class="card"><span>${esc(LABELS[k] || k)}</span><strong>${esc(v)}</strong></div>`)
+          .join("");
+        document.querySelector("#cards").innerHTML =
+          cards +
+          `<div class="card"><span>知识条目</span><strong>${esc(d.knowledge_entries)}</strong></div>` +
+          `<div class="card"><span>动作库</span><strong>${esc(d.actions_total)}</strong></div>` +
+          `<div class="card"><span>模型</span><strong>${esc(d.llm_provider)}</strong></div>`;
+
+        document.querySelector("#safety").innerHTML = table(
+          d.recent_safety || [],
+          ["规则", "级别", "时间"],
+          [(r) => r.rule_id, (r) => r.severity, (r) => (r.created_at || "").replace("T", " ").slice(0, 16)]
+        );
+
+        document.querySelector("#runs").innerHTML = table(
+          d.recent_model_runs || [],
+          ["阶段", "提供方", "模型", "耗时(ms)", "时间"],
+          [
+            (r) => r.phase,
+            (r) => r.provider,
+            (r) => r.model,
+            (r) => r.latency_ms ?? "–",
+            (r) => (r.created_at || "").replace("T", " ").slice(0, 16),
+          ]
+        );
+      } catch (e) {
+        document.querySelector("#cards").innerHTML = `<p class="empty">加载失败：${esc(e.message)}</p>`;
+      }
+    }
+
+    document.querySelector("#refresh").addEventListener("click", load);
+    load();
+  </script>
+</body>
+</html>

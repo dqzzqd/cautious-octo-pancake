@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4f0">
+  <title>AI 问诊 · 知更智护</title>
+  <link rel="stylesheet" href="pages.css">
+  <style>
+    .consult-scroll {
+      flex: 1;
+    }
+
+    .consult-main {
+      padding: 3px 16px 16px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-card {
+      min-width: 0;
+      min-height: 103px;
+      padding: 10px 6px 9px;
+      border-radius: 19px;
+      text-align: center;
+    }
+
+    .metric-visual {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 3px;
+      place-items: center;
+      border-radius: 14px;
+      color: var(--rose-500);
+      background: linear-gradient(145deg, #fff9f5, #fce7e3);
+    }
+
+    .metric-card:nth-child(1) .metric-visual {
+      color: #d59631;
+      background: linear-gradient(145deg, #fffdf4, #fff0c9);
+    }
+
+    .metric-card:nth-child(2) .metric-visual {
+      color: #d86169;
+      background: linear-gradient(145deg, #fff8f6, #fbdadb);
+    }
+
+    .metric-card:nth-child(3) .metric-visual {
+      color: #db6650;
+      background: linear-gradient(145deg, #fff8f5, #fce2d9);
+    }
+
+    .metric-label {
+      display: block;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .metric-value {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 2px;
+      color: var(--rose-500);
+      font-size: 23px;
+      font-weight: 780;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+    }
+
+    .metric-value small {
+      color: var(--ink-soft);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .metric-source {
+      display: block;
+      margin-top: 2px;
+      color: var(--ink-muted);
+      font-size: 9.5px;
+    }
+
+    .voice-card {
+      position: relative;
+      margin-top: 13px;
+      padding: 15px 12px 13px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 25px;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.72), transparent 33%),
+        linear-gradient(145deg, rgba(251, 218, 216, 0.94), rgba(248, 203, 205, 0.9));
+      box-shadow: 0 11px 28px rgba(177, 102, 101, 0.11);
+      text-align: center;
+    }
+
+    .voice-card::after {
+      position: absolute;
+      top: -34px;
+      right: -24px;
+      width: 105px;
+      height: 105px;
+      border: 20px solid rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .voice-mic {
+      position: relative;
+      z-index: 1;
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 8px;
+      border: 4px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .voice-card h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 650;
+      line-height: 1.55;
+    }
+
+    .voice-card > p {
+      margin: 2px 0 10px;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+    }
+
+    .symptom-chips {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .symptom-chip {
+      min-height: 31px;
+      padding: 0 10px;
+      border: 1px solid rgba(196, 87, 94, 0.34);
+      border-radius: 999px;
+      color: #973842;
+      background: rgba(255, 249, 247, 0.66);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+
+    .symptom-chip:active {
+      transform: scale(0.96);
+    }
+
+    .symptom-chip.selected {
+      color: white;
+      background: var(--rose-500);
+    }
+
+    .reply-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 15px 2px 8px;
+    }
+
+    .reply-heading h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 760;
+    }
+
+    .refresh-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: none;
+    }
+
+    .refresh-btn.refreshing svg {
+      animation: spin 0.65s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .user-note {
+      display: none;
+      width: fit-content;
+      max-width: 88%;
+      margin: 0 0 7px auto;
+      padding: 8px 12px;
+      border-radius: 16px 16px 5px 16px;
+      color: #713f43;
+      background: #f9dddd;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .user-note.show {
+      display: block;
+      animation: rise-in 220ms ease both;
+    }
+
+    @keyframes rise-in {
+      from {
+        transform: translateY(5px);
+        opacity: 0;
+      }
+    }
+
+    .reply-bubble {
+      position: relative;
+      padding: 14px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 6px 22px 22px 22px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow-soft);
+      font-size: 14px;
+      line-height: 1.72;
+      backdrop-filter: blur(14px);
+    }
+
+    .reply-bubble::before {
+      position: absolute;
+      top: -1px;
+      left: -7px;
+      width: 13px;
+      height: 13px;
+      background: rgba(255, 255, 255, 0.86);
+      clip-path: polygon(100% 0, 100% 100%, 0 0);
+      content: "";
+    }
+
+    .reply-bubble strong {
+      color: #9f3740;
+      font-weight: 700;
+    }
+
+    .advice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .advice-card {
+      min-height: 108px;
+      padding: 12px;
+      border-radius: 19px;
+    }
+
+    .advice-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .advice-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      line-height: 1.62;
+    }
+
+    .advice-card.life {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .advice-card.medical {
+      border-color: rgba(205, 73, 82, 0.7);
+      color: #94323b;
+      background: rgba(255, 241, 240, 0.72);
+    }
+
+    .advice-card.medical p {
+      color: #7a4144;
+    }
+
+    .disclaimer {
+      margin: 10px 0 0;
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .consult-composer-wrap {
+      flex: 0 0 auto;
+      padding-top: 3px;
+    }
+
+    .consult-composer {
+      margin-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    .consult-composer .mic-btn {
+      color: var(--rose-500);
+      background: #fff1ef;
+      box-shadow: none;
+    }
+
+    .consult-composer .mic-btn.is-listening {
+      color: white;
+      background: var(--rose-500);
+    }
+
+    @media (max-height: 760px) {
+      .metric-card {
+        min-height: 94px;
+        padding-top: 7px;
+        padding-bottom: 6px;
+      }
+
+      .metric-visual {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 1px;
+      }
+
+      .voice-card {
+        margin-top: 9px;
+        padding-top: 11px;
+        padding-bottom: 10px;
+      }
+
+      .voice-mic {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 5px;
+      }
+
+      .reply-heading {
+        margin-top: 10px;
+      }
+
+      .advice-card {
+        min-height: 96px;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell" aria-label="AI 问诊页面">
+    <div class="page-scroll consult-scroll">
+      <header class="topbar">
+        <a class="icon-btn" href="index.html" aria-label="返回首页">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6M9 12h11"/>
+          </svg>
+        </a>
+        <div class="topbar-copy">
+          <h1>AI 问诊</h1>
+          <p class="topbar-subtitle">结合手环健康数据 · 心情与睡眠记录</p>
+        </div>
+        <button class="icon-btn accent" id="data-info-button" type="button" aria-label="查看数据来源说明">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 3v4a4 4 0 0 0 8 0V3M9 3v18M16 6c2.2 0 4 1.8 4 4s-1.8 4-4 4h-1v7"/>
+            <circle cx="18" cy="10" r="1.2"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="consult-main">
+        <div style="display:flex;justify-content:center;margin:0 0 8px;">
+          <span class="demo-badge">演示数据 · 非真实用户记录</span>
+        </div>
+
+        <section class="metric-grid" aria-label="近七天健康数据摘要">
+          <article class="metric-card glass-card">
+            <span class="metric-visual">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.7 4.7A8.5 8.5 0 1 0 20 13.2a1 1 0 0 0-1.7-.7 6.3 6.3 0 0 1-8.8-8.8 1 1 0 0 0-.8-1.7 8.7 8.7 0 0 0-2 .8 8.5 8.5 0 0 1 12 1.9Z"/>
+                <circle cx="8" cy="8" r="1.1" fill="#fff8dc"/><circle cx="17" cy="17" r="1" fill="#fff8dc"/>
+              </svg>
+            </span>
+            <span class="metric-label">近 7 天睡眠</span>
+            <span class="metric-value">6.2<small>小时</small></span>
+            <span class="metric-source">手环 · 06:40 更新</span>
+          </article>
+          <article class="metric-card glass-card">
+            <span class="metric-visual">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 22l8.8-8.8a5.2 5.2 0 0 0 0-7.4Z" fill="#ed777c"/>
+                <path d="M2.8 12h4l1.5-3.2 2.4 6.5 2-4.4 1.3 2.1h4.3" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="metric-label">静息心率</span>
+            <span class="metric-value">72<small>次/分</small></span>
+            <span class="metric-source">手环 · 06:40 更新</span>
+          </article>
+          <article class="metric-card glass-card">
+            <span class="metric-visual">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 4a2 2 0 0 1 4 0v8.2a4 4 0 1 1-4 0V4Z"/>
+                <path d="M12 9v6M17.5 5.5h2M18.5 4.5v2M17 9h3"/>
+                <circle cx="12" cy="17.4" r="1.4" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <span class="metric-label">潮热记录</span>
+            <span class="metric-value">3<small>次/日</small></span>
+            <span class="metric-source">用户自报 · 昨日</span>
+          </article>
+        </section>
+
+        <section class="voice-card" aria-labelledby="voice-title">
+          <button class="mic-btn voice-mic" id="voice-button" type="button" aria-label="开始语音描述不适">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
+            </svg>
+          </button>
+          <h2 id="voice-title">点一下，说说今天哪里不舒服</h2>
+          <p id="voice-status">支持语音转文字，发送前可修改</p>
+          <div class="symptom-chips" aria-label="常用症状快捷选择">
+            <button class="symptom-chip" type="button" data-symptom="潮热出汗">潮热出汗</button>
+            <button class="symptom-chip" type="button" data-symptom="失眠">失眠</button>
+            <button class="symptom-chip" type="button" data-symptom="心慌心悸">心慌心悸</button>
+            <button class="symptom-chip" type="button" data-symptom="情绪波动">情绪波动</button>
+            <button class="symptom-chip" type="button" data-symptom="月经变化">月经变化</button>
+          </div>
+        </section>
+
+        <div class="reply-heading">
+          <h2>AI 回复</h2>
+          <button class="icon-btn refresh-btn" id="refresh-button" type="button" aria-label="根据最新记录刷新回复">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6v5h-5M4 18v-5h5"/>
+              <path d="M6.1 8.1A7 7 0 0 1 18.6 7M17.9 15.9A7 7 0 0 1 5.4 17"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="user-note" id="user-note"></div>
+        <article class="reply-bubble" id="reply-bubble" aria-live="polite">
+          你近 7 天平均睡眠约 <strong>6.2 小时</strong>，记录到夜间醒来 2–3 次、偶有潮热。睡眠变化有时与围绝经期激素波动有关，但单凭这些记录不能判断具体原因。可以先从调整午后咖啡因、降低卧室温度、记录入睡时间开始，观察一周变化。
+        </article>
+
+        <section class="advice-grid" aria-label="生活建议和就医提示">
+          <article class="advice-card glass-card life">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6d9878" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 20c1-6 5-10 11-12M7 15c-2-1-3-3-3-5 3 0 5 1 6 3M12 10c0-3 2-5 5-6 1 3 0 5-2 7"/>
+              </svg>
+              生活建议
+            </h3>
+            <p>规律作息 · 清淡饮食 · 适度运动。每次只选一个最容易做到的小改变。</p>
+          </article>
+          <article class="advice-card medical">
+            <h3>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 22l8.8-8.8a5.2 5.2 0 0 0 0-7.4Z"/>
+              </svg>
+              就医提示
+            </h3>
+            <p>如出现异常出血、持续胸痛、晕厥，或症状明显加重，请及时就医。</p>
+          </article>
+        </section>
+
+        <p class="disclaimer">本页面仅提供健康记录整理与生活参考，不能替代医生诊断。</p>
+      </div>
+    </div>
+
+    <div class="consult-composer-wrap">
+      <div class="composer consult-composer">
+        <button class="mic-btn" id="composer-mic" type="button" aria-label="语音补充描述">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path>
+          </svg>
+        </button>
+        <label class="sr-only" for="supplement-input">补充描述</label>
+        <input id="supplement-input" type="text" placeholder="补充描述，例如什么时候更明显…" autocomplete="off">
+        <button class="send-btn" id="send-button" type="button" aria-label="发送补充描述">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21 3-8.5 18-2.2-7.3L3 11.5 21 3Z"></path>
+            <path d="m10.3 13.7 4.2-4.2"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" role="presentation">
+    <section class="mini-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="mini-sheet-handle" aria-hidden="true"></div>
+      <h2 id="modal-title">数据来源与局限</h2>
+      <p>睡眠与静息心率来自手环演示数据，潮热记录来自用户自报。当前页面没有接入真实设备；数据缺失时，应明确提示并改为手动记录。AI 回复只用于整理信息和生活参考，不用于疾病诊断。</p>
+      <button class="primary-action" id="modal-close" type="button">我知道了</button>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const voiceButton = document.getElementById("voice-button");
+    const composerMic = document.getElementById("composer-mic");
+    const voiceStatus = document.getElementById("voice-status");
+    const input = document.getElementById("supplement-input");
+    const sendButton = document.getElementById("send-button");
+    const userNote = document.getElementById("user-note");
+    const replyBubble = document.getElementById("reply-bubble");
+    const refreshButton = document.getElementById("refresh-button");
+    const toast = document.getElementById("toast");
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalClose = document.getElementById("modal-close");
+    const dataInfoButton = document.getElementById("data-info-button");
+    const chips = [...document.querySelectorAll(".symptom-chip")];
+    let toastTimer;
+    let micTimer;
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1900);
+    }
+
+    function stopListening() {
+      window.clearTimeout(micTimer);
+      voiceButton.classList.remove("is-listening");
+      composerMic.classList.remove("is-listening");
+      voiceStatus.textContent = "支持语音转文字，发送前可修改";
+    }
+
+    function startListening(source) {
+      const target = source === "composer" ? composerMic : voiceButton;
+      const other = source === "composer" ? voiceButton : composerMic;
+      stopListening();
+      target.classList.add("is-listening");
+      other.classList.remove("is-listening");
+      voiceStatus.textContent = "正在聆听，请用一句话描述…";
+      showToast("正在聆听，请说说今天的不适");
+      micTimer = window.setTimeout(() => {
+        stopListening();
+        input.value = "昨晚醒了两次，今天下午突然潮热出汗";
+        showToast("语音已转成文字，请确认后发送");
+        input.focus();
+      }, 1700);
+    }
+
+    function submitSupplement() {
+      const text = input.value.trim();
+      const selected = chips.filter((chip) => chip.classList.contains("selected")).map((chip) => chip.dataset.symptom);
+
+      if (!text && selected.length === 0) {
+        showToast("请先输入描述，或选择一个常见症状");
+        input.focus();
+        return;
+      }
+
+      const summary = [text, selected.length ? `选中症状：${selected.join("、")}` : ""].filter(Boolean).join("；");
+      userNote.textContent = `我的补充：${summary}`;
+      userNote.classList.add("show");
+
+      const focusText = selected.length
+        ? `你补充了“${selected.join("、")}”`
+        : "我已收到你的补充描述";
+
+      replyBubble.innerHTML = `${focusText}。我会把主观感受与近 7 天睡眠、静息心率和潮热记录放在一起整理，但不会据此作出疾病诊断。建议先记录症状出现的具体时间、持续多久以及当时正在做什么；如果心慌、头晕或不适明显加重，请先停止活动并及时就医。`;
+      input.value = "";
+      chips.forEach((chip) => chip.classList.remove("selected"));
+      showToast("补充内容已加入本次状态记录");
+      document.querySelector(".reply-heading").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("selected");
+        const isSelected = chip.classList.contains("selected");
+        showToast(isSelected ? `已选择：${chip.dataset.symptom}` : `已取消：${chip.dataset.symptom}`);
+      });
+    });
+
+    voiceButton.addEventListener("click", () => {
+      if (voiceButton.classList.contains("is-listening")) {
+        stopListening();
+        showToast("已停止语音输入");
+      } else {
+        startListening("voice");
+      }
+    });
+
+    composerMic.addEventListener("click", () => {
+      if (composerMic.classList.contains("is-listening")) {
+        stopListening();
+        showToast("已停止语音输入");
+      } else {
+        startListening("composer");
+      }
+    });
+
+    sendButton.addEventListener("click", submitSupplement);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") submitSupplement();
+    });
+
+    refreshButton.addEventListener("click", () => {
+      refreshButton.classList.add("refreshing");
+      window.setTimeout(() => {
+        refreshButton.classList.remove("refreshing");
+        showToast("已根据最新记录刷新回复");
+      }, 720);
+    });
+
+    dataInfoButton.addEventListener("click", () => modalBackdrop.classList.add("open"));
+    modalClose.addEventListener("click", () => modalBackdrop.classList.remove("open"));
+    modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === modalBackdrop) modalBackdrop.classList.remove("open");
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") modalBackdrop.classList.remove("open");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4f0">
+  <title>知更智护 · 更年期健康陪伴</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <div class="phone">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">知更智护 · 今日陪伴</p>
+        <h1 id="page-title">今天</h1>
+      </div>
+      <button class="chip" id="mode-badge" type="button">手动模式</button>
+    </header>
+
+    <main id="view-home" class="view">
+      <section id="feedback-prompt" class="panel hidden">
+        <h2>上次做的那件事，后来怎么样？</h2>
+        <p class="sub" id="feedback-prompt-title"></p>
+        <div class="row wrap">
+          <button class="ghost" type="button" data-pf="better">好一些了</button>
+          <button class="ghost" type="button" data-pf="same">没变化</button>
+          <button class="ghost" type="button" data-pf="worse">更不舒服</button>
+        </div>
+        <div class="row">
+          <button class="ghost" id="btn-pf-dismiss" type="button">今天不再问</button>
+          <button class="ghost" id="btn-pf-off" type="button">关闭这个提醒</button>
+        </div>
+      </section>
+      <section class="cards" id="summary-cards">
+        <article class="card metric">
+          <span class="metric-label">睡眠</span>
+          <strong id="m-sleep">–</strong>
+          <span class="metric-source" id="s-sleep">暂无数据</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-label">静息心率</span>
+          <strong id="m-hr">–</strong>
+          <span class="metric-source" id="s-hr">暂无数据</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-label">步数</span>
+          <strong id="m-steps">–</strong>
+          <span class="metric-source" id="s-steps">暂无数据</span>
+        </article>
+        <article class="card metric">
+          <span class="metric-label">潮热</span>
+          <strong id="m-hot">–</strong>
+          <span class="metric-source" id="s-hot">暂无数据</span>
+        </article>
+      </section>
+      <p class="hint" id="missing-hint"></p>
+
+      <section class="panel">
+        <h2>今天感觉怎么样？</h2>
+        <p class="sub">说一句就好，我帮你整理成记录。</p>
+        <div class="input-row">
+          <input id="symptom-input" type="text" placeholder="比如：昨晚热醒三次，今天很累" autocomplete="off">
+          <button id="btn-mic" class="icon-btn" type="button" aria-label="语音输入">🎤</button>
+        </div>
+        <button id="btn-send" class="primary" type="button">记录</button>
+        <div class="chips" id="quick-chips">
+          <button class="chip" type="button" data-text="昨晚热醒三次，今天很累，心情有点烦躁">热醒三次</button>
+          <button class="chip" type="button" data-text="今天有点潮热，出汗">潮热</button>
+          <button class="chip" type="button" data-text="最近睡不着，心情烦躁">睡不着</button>
+        </div>
+      </section>
+
+      <section id="confirm-card" class="panel hidden">
+        <h2>我理解的是这样，对吗？</h2>
+        <div class="form-grid">
+          <label>夜醒次数 <input id="f-night" type="number" min="0" max="20"></label>
+          <label>潮热次数 <input id="f-hot" type="number" min="0" max="50"></label>
+          <label>盗汗
+            <select id="f-sweat">
+              <option value="">未记录</option>
+              <option value="yes">有</option>
+              <option value="no">无</option>
+            </select>
+          </label>
+          <label>疲劳
+            <select id="f-fatigue">
+              <option value="">未记录</option>
+              <option value="low">轻微</option>
+              <option value="moderate">中等</option>
+              <option value="high">明显</option>
+            </select>
+          </label>
+          <label>心情
+            <select id="f-mood">
+              <option value="">未记录</option>
+              <option value="平静">平静</option>
+              <option value="还好">还好</option>
+              <option value="烦躁">烦躁</option>
+              <option value="焦虑">焦虑</option>
+              <option value="低落">低落</option>
+            </select>
+          </label>
+          <label>精力
+            <select id="f-energy">
+              <option value="">未记录</option>
+              <option value="好">好</option>
+              <option value="一般">一般</option>
+              <option value="差">差</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="btn-confirm" class="primary" type="button">确认记录</button>
+          <button id="btn-retry" class="ghost" type="button">重新说</button>
+        </div>
+      </section>
+
+      <section id="safety-card" class="panel danger hidden">
+        <h2 id="safety-title">请注意安全</h2>
+        <p id="safety-message"></p>
+      </section>
+
+      <section id="advice-card" class="panel hidden">
+        <h2>今天可以先做一件小事</h2>
+        <p id="advice-message" class="sub hidden"></p>
+        <ul id="observations" class="observations"></ul>
+        <div id="options"></div>
+        <div class="row wrap" id="negotiate-row">
+          <button class="ghost" type="button" data-reason="太累了">太累了</button>
+          <button class="ghost" type="button" data-reason="没时间">没时间</button>
+          <button class="ghost" type="button" data-reason="不想出门">不想出门</button>
+          <button class="ghost" type="button" data-reason="换一个">换一个</button>
+        </div>
+      </section>
+
+      <section id="action-card" class="panel hidden">
+        <h2 id="action-title"></h2>
+        <ol id="action-steps"></ol>
+        <p id="action-why" class="sub"></p>
+        <div class="row" id="action-status-row">
+          <button class="primary" type="button" data-status="completed">已完成</button>
+          <button class="ghost" type="button" data-status="partial">做了一部分</button>
+          <button class="ghost" type="button" data-status="not_done">没做</button>
+        </div>
+        <div class="row hidden" id="feedback-row">
+          <button class="ghost" type="button" data-feeling="好一些了">好一些了</button>
+          <button class="ghost" type="button" data-feeling="没变化">没变化</button>
+          <button class="ghost" type="button" data-feeling="更不舒服">更不舒服</button>
+        </div>
+      </section>
+
+      <section id="message-card" class="panel hidden">
+        <p id="message-text"></p>
+      </section>
+    </main>
+
+    <main id="view-companion" class="view hidden">
+      <div id="chat-list" class="chat-list">
+        <div class="bubble ai">今天还好吗？想说什么都可以，我在这里听你说。</div>
+      </div>
+      <div class="chips" id="chat-chips">
+        <button class="chip" type="button" data-text="最近总是莫名烦躁">莫名烦躁</button>
+        <button class="chip" type="button" data-text="晚上睡不着">睡不着</button>
+        <button class="chip" type="button" data-text="想找人说说">想找人说说</button>
+      </div>
+      <div class="input-row">
+        <input id="chat-input" type="text" placeholder="说说此刻的感受…" autocomplete="off">
+        <button id="chat-send" class="primary small" type="button">发送</button>
+      </div>
+      <p class="crisis-note">如果你有伤害自己的念头，请立即拨打全国统一心理援助热线 12356；情况紧急请拨打 120 或 110。</p>
+    </main>
+
+    <main id="view-history" class="view hidden">
+      <section class="panel">
+        <h2>近 7 天</h2>
+        <div id="trend" class="trend"></div>
+      </section>
+      <section class="panel">
+        <h2>记录</h2>
+        <div id="events" class="events"></div>
+      </section>
+      <section class="panel">
+        <h2>本周报告</h2>
+        <p class="sub">对比上周的变化，一眼看到趋势。</p>
+        <button id="btn-weekly" class="primary" type="button">生成本周报告</button>
+        <div id="weekly-report" class="events"></div>
+      </section>
+      <section class="panel">
+        <h2>就医摘要</h2>
+        <p class="sub">把近 14 天的记录整理成一页，方便就诊时给医生看。</p>
+        <button id="btn-doctor" class="primary" type="button">生成一页纸</button>
+        <div id="doctor-summary" class="events"></div>
+      </section>
+    </main>
+
+    <main id="view-me" class="view hidden">
+      <section class="panel">
+        <h2>数据与隐私</h2>
+        <p class="sub">数据保存在你配置的后端，随时可以导出或删除。</p>
+        <button id="btn-seed" class="ghost" type="button">填充演示数据</button>
+        <button id="btn-toggle-prompt" class="ghost" type="button">询问上次感受：开</button>
+        <a class="ghost" href="admin.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">管理后台（演示）</a>
+        <button id="btn-export" class="ghost" type="button">导出 JSON</button>
+        <button id="btn-delete" class="ghost danger-text" type="button">删除全部数据</button>
+      </section>
+      <section class="panel">
+        <h2>后端地址</h2>
+        <input id="api-base" type="text" placeholder="http://127.0.0.1:8000/api/v1">
+        <button id="btn-save-api" class="ghost" type="button">保存</button>
+      </section>
+      <section class="panel">
+        <h2>说明</h2>
+        <p class="sub">设备测量、手机估计、用户自报和模拟数据会在界面上分别标注。</p>
+        <p class="sub">本产品不提供诊断、处方或药物剂量建议；如有急症请及时就医。</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" type="button" data-view="home">今天</button>
+      <button class="nav-item" type="button" data-view="companion">陪伴</button>
+      <button class="nav-item" type="button" data-view="history">历史</button>
+      <button class="nav-item" type="button" data-view="me">我的</button>
+    </nav>
+  </div>
+
+  <div id="onboarding" class="overlay">
+    <div class="sheet">
+      <h2>知更智护</h2>
+      <p>陪你把更年期里说不清、记不住、难坚持的事，变成每天一件小事。</p>
+      <ul class="onboarding-list">
+        <li>记录只用于整理状态，不是医疗诊断</li>
+        <li>家人看不到你的原始数据，由你决定分享什么</li>
+        <li>你可以随时导出或删除自己的数据</li>
+      </ul>
+      <button id="btn-agree" class="primary" type="button">同意并开始</button>
+      <button id="btn-demo" class="ghost" type="button">先看看演示数据</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

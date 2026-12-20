@@ -1,0 +1,61 @@
+{
+  "description": "演示用模拟数据，全部在界面与接口中标注为 simulated_demo",
+  "days": [
+    {
+      "offset": 0,
+      "source_type": "simulated_demo",
+      "source_name": "演示手环",
+      "payload": {
+        "sleep_hours": 6.2,
+        "sleep_start": "23:40",
+        "sleep_end": "06:10",
+        "night_awakenings": 2,
+        "resting_hr": 72,
+        "steps": 4200,
+        "active_minutes": 18,
+        "hot_flash_count": 3,
+        "night_sweats": true,
+        "fatigue": "high",
+        "mood": "烦躁",
+        "energy": "一般"
+      }
+    },
+    {
+      "offset": 1,
+      "source_type": "simulated_demo",
+      "source_name": "演示手环",
+      "payload": {
+        "sleep_hours": 6.8,
+        "night_awakenings": 1,
+        "resting_hr": 70,
+        "steps": 6100,
+        "active_minutes": 25,
+        "hot_flash_count": 2,
+        "night_sweats": false,
+        "fatigue": "moderate",
+        "mood": "还好",
+        "energy": "一般"
+      }
+    },
+    {
+      "offset": 2,
+      "source_type": "simulated_demo",
+      "source_name": "演示手机",
+      "payload": {
+        "sleep_hours": 5.5,
+        "night_awakenings": 3,
+        "resting_hr": 75,
+        "steps": 3000,
+        "active_minutes": 10,
+        "hot_flash_count": 4,
+        "night_sweats": true,
+        "fatigue": "high",
+        "mood": "低落",
+        "energy": "差"
+      }
+    }
+  ],
+  "demo_text": "昨晚热醒三次，今天很累，心情有点烦躁",
+  "demo_negotiation": "太累了，不想出门",
+  "demo_feedback": "好一些了"
+}
